@@ -1,82 +1,113 @@
+function safeUrl(raw) {
+    try {
+        var parsed = new URL(raw);
+        return parsed.protocol === 'https:' ? parsed.href : null;
+    } catch (e) {
+        return null;
+    }
+}
 
-function loadData() {
 
-    var $body = $('body');
-    var $wikiElem = $('#wikipedia-links');
-    var $nytHeaderElem = $('#nytimes-header');
-    var $nytElem = $('#nytimes-articles');
-    var $greeting = $('#greeting');
+function loadData(event) {
+    event.preventDefault();
+
+    var $wikiElem = document.getElementById('wikipedia-links');
+    var $nytHeaderElem = document.getElementById('nytimes-header');
+    var $nytElem = document.getElementById('nytimes-articles');
+    var $greeting =  document.getElementById('greeting');
 
     // clear out old data before new request
-    $wikiElem.text("");
-    $nytElem.text("");
+    $wikiElem.textContent = "";
+    $nytElem.textContent = "";
 
     // load streetview
 
     // YOUR CODE GOES HERE!
-    var streetStr = $('#street').val();
-    var cityStr =  $('#city').val();
+    var streetStr = document.getElementById('street').value;
+    var cityStr =  document.getElementById('city').value;
     var address = streetStr + ', ' + cityStr;
 
-    $greeting.text('So, you want to live at ' + address + '?');
-    var streetviewUrl = 'https://maps.googleapis.com/maps/api/streetview?size=600x400&location=' + address + '';
-    $body.append('<img class="bgimg" src="'+ streetviewUrl +'">');
-
+    $greeting.textContent = 'So, you want to live at ' + address + '?';
+    var streetviewUrl = 'https://maps.googleapis.com/maps/api/streetview?size=600x400&location=' + encodeURIComponent(address);
     // My NYTime AJAX request
+    const img = document.createElement('img');
+    img.className = 'bgimg';
+    img.src = streetviewUrl;
+    document.body.append(img);
     var nytimesUrl = "https://api.nytimes.com/svc/search/v2/articlesearch.json";
-    nytimesUrl += '?' + $.param({
-      'api-key': "bb145de00256423fb8e413ee9c38c18e",
+    nytimesUrl += '?' + new URLSearchParams({
+       'api-key': "",
       'q': cityStr,
-      'sort': "newest"
+      'sort': "newest" 
     });
 
-    $.getJSON(nytimesUrl, function (data) {
+    fetch(nytimesUrl, { signal: AbortSignal.timeout(8000) })
+    .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+    })
+    .then(function (data) {
         // body...
 
-        $nytHeaderElem.text('New York Times Articles About ' + cityStr);
+        $nytHeaderElem.textContent = 'New York Times Articles About ' + cityStr;
         
         // getting the values of docs array
-        articles = data.response.docs;
+       const articles = data.response.docs;
 
         // looping over each value in the array
         for (var i = 0; i < articles.length; i++) {
             var article = articles[i];
-            $nytElem.append('<li class="article">' + '<a href="' + article.web_url + '">' + article.headline.main +
-                '</a>' + '<p>' + article.snippet + '</p>' + '</li>');
+            const link = document.createElement('a');
+            const href = safeUrl(article.web_url);
+            if (href) link.href = href;
+            link.textContent = article.headline.main;
+
+            const para = document.createElement('p');
+            para.textContent = article.snippet;
+
+            const li = document.createElement('li');
+            li.className = 'article';
+            li.append(link, para);
+            $nytElem.append(li);
             };
         
-    }).error(function (e) {
+        })
+    .catch(function () {
         // body...
-        $nytHeaderElem.text("New York Times Articles Could Not Be Loaded");
+        $nytHeaderElem.textContent = "New York Times Articles Could Not Be Loaded";
     });
 
     // Wikimedia AJAX requests
-    var wikiUrl = 'http://en.wikipedia.org/w/api.php?action=opensearch&search=' + cityStr + '&format=json&callback=wikiCallback';
-
-    var wikiRequestTimeout = setTimeout(function() {
-        // body...
-        $wikiElem.text("failed to get wikipedia resources");
-    }, 8000);
-
-    $.ajax({
-        url: wikiUrl,
-        dataType: "jsonp",
-        // jsonp: "callback",
-        success: function(response) {
-            var articleList = response[1];
-
-            for (var i = 0; i < articleList.length; i++) {
-                articleStr = articleList[i];
-                var url = 'http://en.wikipedia.org/wiki' + articleStr;
-                $wikiElem.append('<li><a href="' + url + '">' + articleStr + '</a></li>');
-            };
-
-            clearTimeout(wikiRequestTimeout);
-
-        }
+    const wikiUrl = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({
+        action: 'opensearch',
+        search: cityStr,
+        format: 'json',
+        origin: '*'
     });
 
-    return false;
+    fetch(wikiUrl, { signal: AbortSignal.timeout(8000) })
+        .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
+        .then(function (data) {
+            var titles = data[1];
+            var urls = data[3];
+            for (var i = 0; i < titles.length; i++) {
+                const link = document.createElement('a');
+                const href = safeUrl(urls[i]);
+                if (href) link.href = href;
+                link.textContent = titles[i];
+
+                const li = document.createElement('li');
+                li.append(link);
+                $wikiElem.append(li);
+            }
+        })
+        .catch(function () {
+            $wikiElem.textContent = 'Failed to get Wikipedia resources';
+        });
+
 };
 
-$('#form-container').submit(loadData);
+document.getElementById('form-container').addEventListener('submit', loadData);
