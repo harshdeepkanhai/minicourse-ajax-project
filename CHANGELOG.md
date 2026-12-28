@@ -9,12 +9,13 @@ Notable changes to this project. The format is based on [Keep a Changelog](https
 - Responsive layout for phones, and a dark theme that follows the system setting.
 - Page title, required fields, visible focus styles and screen reader announcements.
 - Content Security Policy.
-- README, changelog, security policy and MIT license.
+- README, changelog and security policy.
 
 ### Changed
 
 - Rewrote the page script in plain JavaScript using `fetch`.
 - Redesigned the page. The background photo now fills the window without stretching.
+- License changed from MIT to MITNC-1.1 (source-available). Copies already obtained under MIT keep those terms.
 
 ### Removed
 

@@ -60,4 +60,4 @@ Based on the starter project from Udacity's AJAX mini-course. Data comes from th
 
 ## License
 
-[MIT](LICENSE)
+[MIT + No Capture (MITNC-1.1)](LICENSE), source-available
