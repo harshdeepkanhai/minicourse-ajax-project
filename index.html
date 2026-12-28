@@ -2,32 +2,49 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://maps.googleapis.com; connect-src https://en.wikipedia.org https://api.nytimes.com; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="Enter an address to see its street view, related Wikipedia articles and recent New York Times coverage.">
     <title>Your Moving Companion</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <header class="site-header">
+        <h1 class="site-title">Your Moving Companion</h1>
 
-    <form id="form-container" class="form-container">
-        <label for="street">Street: </label><input type="text" id="street" value="">
-        <label for="city">City: </label><input type="text" id="city" value="">
-        <button id="submit-btn">Submit</button>
-    </form>
+        <form id="form-container" class="search-form">
+            <div class="field">
+                <label for="street">Street</label>
+                <input type="text" id="street" autocomplete="address-line1" maxlength="120" required>
+            </div>
+            <div class="field">
+                <label for="city">City</label>
+                <input type="text" id="city" autocomplete="address-level2" maxlength="80" required>
+            </div>
+            <button type="submit" id="submit-btn">Explore</button>
+        </form>
+    </header>
 
-    <hr>
+    <main>
+        <h2 id="greeting" class="greeting" aria-live="polite">Where do you want to live?</h2>
 
-    <h2 id="greeting" class="greeting">Where do you want to live?</h2>
+        <div class="results">
+            <section class="panel" aria-labelledby="nytimes-header">
+                <h3 id="nytimes-header" aria-live="polite">New York Times Articles</h3>
+                <ul id="nytimes-articles" class="link-list">
+                    <li>Enter an address to see recent news about your new city.</li>
+                </ul>
+            </section>
 
-
-    <div class="wikipedia-container">
-        <h3 id="wikipedia-header">Relevant Wikipedia Links</h3>
-        <ul id="wikipedia-links">Type in an address above and find relevant Wikipedia articles here!</ul>
-    </div>
-
-
-    <div class="nytimes-container">
-        <h3 id="nytimes-header">New York Times Articles</h3>
-        <ul id="nytimes-articles" class="article-list">What's going on in your new city? Enter an address and hit submit and the NY Times will tell you here!</ul>
-    </div>
+            <section class="panel" aria-labelledby="wikipedia-header">
+                <h3 id="wikipedia-header">Relevant Wikipedia Links</h3>
+                <ul id="wikipedia-links" class="link-list">
+                    <li>Enter an address to find related Wikipedia articles.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
 
     <script src="js/script.js"></script>
 </body>

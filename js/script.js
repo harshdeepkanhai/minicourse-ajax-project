@@ -32,6 +32,8 @@ function loadData(event) {
     // My NYTime AJAX request
     const img = document.createElement('img');
     img.className = 'bgimg';
+    img.alt = '';
+    img.addEventListener('error', function () { img.remove(); });
     img.src = streetviewUrl;
     document.body.append(img);
     var nytimesUrl = "https://api.nytimes.com/svc/search/v2/articlesearch.json";
